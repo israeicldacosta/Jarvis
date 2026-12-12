@@ -1,5 +1,6 @@
 package com.seuusuario.jarvis.presentation.ui.components
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.LinearEasing
@@ -40,7 +41,7 @@ fun JarvisWaveform(
             val path = Path().apply {
                 moveTo(0f, centerY)
                 for (x in 0..width.toInt() step 4) {
-                    val y = centerY + sin(x * 0.025f + animatedPhase) * baseAmp
+                    val y = centerY + sin((x * 0.025f + animatedPhase).toDouble()).toFloat() * baseAmp
                     lineTo(x.toFloat(), y)
                 }
             }
