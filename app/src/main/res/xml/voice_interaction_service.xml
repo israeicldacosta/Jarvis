@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.seuusuario.jarvis.MainActivity"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true"
+    android:supportsLaunchVoiceAssistFromAmbient="true"
+    android:requiresKeywordDetection="true"
+    android:keyword="@string/hotword_hey_jarvis"
+    android:uiHint="none" />
