@@ -3,25 +3,22 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.seuusuario.jarvis">
 
-    <!-- ========== PERMISSÕES PERIGOSAS (Runtime) ========== -->
+    <!-- PERMISSÕES -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" /> <!-- API 30+ -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" /> <!-- API 34+ -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- API 33+ -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- Overlay "Olá Senhor" -->
-    <uses-permission android:name="android.permission.BIND_VOICE_INTERACTION" /> <!-- CRÍTICO: Hotword -->
-    <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" /> <!-- CRÍTICO: Stats -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.BIND_VOICE_INTERACTION" />
+    <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
 
-    <!-- ========== FEATURES ========== -->
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
-    <uses-feature android:name="android.software.voice_recognition" android:required="true" />
 
     <application
         android:name=".JarvisApplication"
@@ -35,12 +32,9 @@
         android:theme="@style/Theme.Jarvis"
         tools:targetApi="31">
 
-        <!-- Hilt Entry -->
-        <meta-data
-            android:name="dagger.hilt.android.EntryPoint"
-            android:value="true" />
+        <meta-data android:name="dagger.hilt.android.EntryPoint" android:value="true" />
 
-        <!-- ========== MAIN ACTIVITY ========== -->
+        <!-- MAIN ACTIVITY -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -51,17 +45,9 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Deep Link para comandos rápidos -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="jarvis" android:host="command" />
-            </intent-filter>
         </activity>
 
-        <!-- ========== 1. VOICE INTERACTION SERVICE (HOTWORD "HEY JARVIS") ========== -->
-        <!-- ESTE É O SEGREDO PARA FUNCIONAR COM TELA APAGADA -->
+        <!-- 1. VOICE INTERACTION SERVICE (HOTWORD "HEY JARVIS") -->
         <service
             android:name=".service.JarvisVoiceService"
             android:label="@string/voice_service_label"
@@ -70,12 +56,10 @@
             <intent-filter>
                 <action android:name="android.service.voice.VoiceInteractionService" />
             </intent-filter>
-            <meta-data
-                android:name="android.service.voice"
-                android:resource="@xml/voice_interaction_service" />
+            <meta-data android:name="android.service.voice" android:resource="@xml/voice_interaction_service" />
         </service>
 
-        <!-- ========== 2. NOTIFICATION LISTENER (STATS TELA APAGADA) ========== -->
+        <!-- 2. NOTIFICATION LISTENER (STATS TELA APAGADA) -->
         <service
             android:name=".service.NotificationListener"
             android:label="@string/notification_listener_label"
@@ -86,7 +70,7 @@
             </intent-filter>
         </service>
 
-        <!-- ========== 3. BOOT RECEIVER (AUTO START) ========== -->
+        <!-- 3. BOOT RECEIVER -->
         <receiver
             android:name=".service.BootReceiver"
             android:enabled="true"
@@ -94,29 +78,20 @@
             android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" /> <!-- Direct Boot -->
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 
-        <!-- ========== 4. FOREGROUND MIC SERVICE (FALLBACK) ========== -->
+        <!-- 4. OVERLAY SERVICE (TELA "OLÁ SENHOR") -->
         <service
-            android:name=".service.ForegroundMicService"
-            android:foregroundServiceType="microphone"
-            android:exported="false" />
+            android:name=".service.VoiceOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
 
+        <queries>
+            <package android:name="com.whatsapp" />
+            <package android:name="com.whatsapp.w4b" />
+            <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
+        </queries>
     </application>
-
-    <!-- Queries para abrir WhatsApp/Apps -->
-    <queries>
-        <package android:name="com.whatsapp" />
-        <package android:name="com.whatsapp.w4b" />
-        <intent>
-            <action android:name="android.intent.action.SEND" />
-            <data android:mimeType="text/plain" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="https" />
-        </intent>
-    </queries>
 </manifest>
