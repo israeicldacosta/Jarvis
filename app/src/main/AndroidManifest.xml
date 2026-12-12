@@ -47,11 +47,14 @@
             </intent-filter>
         </activity>
 
-        <!-- 1. VOICE INTERACTION SERVICE (HOTWORD "HEY JARVIS") -->
-        <queries>
-            <package android:name="com.whatsapp" />
-            <package android:name="com.whatsapp.w4b" />
-            <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>
-        </queries>
     </application>
+
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 </manifest>
