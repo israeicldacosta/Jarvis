@@ -71,7 +71,6 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:$retrofitVersion")
     implementation("com.squareup.retrofit2:converter-moshi:$retrofitVersion")
     implementation("com.google.ai.client.generativeai:generativeai:0.7.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:$coroutinesVersion")
 
     // UI
     implementation("io.coil-kt:coil-compose:$coilVersion")

@@ -3,7 +3,6 @@ package com.seuusuario.jarvis.data.ai
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.generationConfig
 import com.seuusuario.jarvis.BuildConfig
-import kotlinx.coroutines.tasks.await
 import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,7 +30,7 @@ class GeminiClient @Inject constructor() {
             Comando: "$voiceText"
         """.trimIndent()
 
-        val response = model.generateContent(prompt).await()
+        val response = model.generateContent(prompt)
         val json = response.text ?: throw IllegalStateException("Empty AI response")
         val parsed = JSONObject(json)
         return AiIntent(
@@ -41,7 +40,7 @@ class GeminiClient @Inject constructor() {
     }
 
     suspend fun generateJson(prompt: String): AiIntent {
-        val response = model.generateContent(prompt).await()
+        val response = model.generateContent(prompt)
         val json = response.text ?: throw IllegalStateException("Empty AI response")
         val parsed = JSONObject(json)
         return AiIntent(
