@@ -18,8 +18,7 @@ jobs:
           cache: 'gradle'
       - uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          ndk-version: r26c
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
       - name: 🔐 Inject Secrets into gradle.properties
         run: |
           echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" >> gradle.properties

@@ -1,18 +1,16 @@
 package com.seuusuario.jarvis.data.ai
 
-import android.content.Context
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.GenerationConfig
 import com.google.ai.client.generativeai.type.HarmCategory
 import com.google.ai.client.generativeai.type.Threshold
-import com.google.gson.Gson
 import com.seuusuario.jarvis.BuildConfig
-import com.seuusuario.jarvis.domain.usecase.ProcessCommandUseCase.AiIntent
+import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class GeminiClient @Inject constructor(@androidx.annotation.NonNull context: Context) {
+class GeminiClient @Inject constructor() {
     private val model = GenerativeModel(
         modelName = "gemini-1.5-flash-latest",
         apiKey = BuildConfig.GEMINI_API_KEY, // VEM DO CI / local.properties
@@ -42,6 +40,25 @@ class GeminiClient @Inject constructor(@androidx.annotation.NonNull context: Con
 
         val response = model.generateContent(prompt).await()
         val json = response.text ?: throw IllegalStateException("Empty AI response")
-        return Gson().fromJson(json, AiIntent::class.java)
+        val parsed = JSONObject(json)
+        return AiIntent(
+            type = parsed.optString("type", "UNKNOWN"),
+            entity = parsed.optString("entity").takeIf { it.isNotBlank() && it != "null" }
+        )
+    }
+
+    suspend fun generateJson(prompt: String): AiIntent {
+        val response = model.generateContent(prompt).await()
+        val json = response.text ?: throw IllegalStateException("Empty AI response")
+        val parsed = JSONObject(json)
+        return AiIntent(
+            type = parsed.optString("type", "UNKNOWN"),
+            entity = parsed.optString("entity").takeIf { it.isNotBlank() && it != "null" }
+        )
     }
 }
+
+data class AiIntent(
+    val type: String,
+    val entity: String?
+)

@@ -1,13 +1,12 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
-    id("com.google.dagger.hilt.android") version "2.48" apply false
-    id("kotlin-kapt") apply false
-    id("com.google.devtools.ksp") version "1.9.20-1.0.14" apply false
+    id("kotlin-kapt")
+    id("com.google.dagger.hilt.android")
 }
 
 // Lê a property injetada pelo GitHub Actions (gradle.properties) ou local.properties
-val geminiApiKey: String by project.findProperty("GEMINI_API_KEY")?.toString() ?: ""
+val geminiApiKey = (project.findProperty("GEMINI_API_KEY") as? String) ?: ""
 
 android {
     namespace = "com.seuusuario.jarvis"
@@ -28,6 +27,7 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+        buildConfig = true
     }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.11" }
     packagingOptions { resources.excludes += "/META-INF/*" }
@@ -71,6 +71,7 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:$retrofitVersion")
     implementation("com.squareup.retrofit2:converter-moshi:$retrofitVersion")
     implementation("com.google.ai.client.generativeai:generativeai:0.7.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:$coroutinesVersion")
 
     // UI
     implementation("io.coil-kt:coil-compose:$coilVersion")
